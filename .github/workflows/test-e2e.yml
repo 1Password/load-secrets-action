@@ -21,6 +21,9 @@ concurrency:
           format('e2e-{0}', github.ref) }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   check-external-pr:
     runs-on: ubuntu-latest
@@ -89,6 +92,11 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.client_payload.pull_request.head.sha }}
   e2e:
     needs: check-external-pr
+    # Upper bound for the called workflow's jobs. Never grant write access to
+    # contents here: this job runs approved fork code.
+    permissions:
+      contents: read
+      id-token: write # For the Workload Identity test job
     if: |
       (needs.check-external-pr.outputs.condition == 'pr-creation-maintainer')
       ||
