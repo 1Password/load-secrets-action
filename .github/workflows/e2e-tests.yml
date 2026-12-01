@@ -30,6 +30,9 @@ on:
         description: "1Password vault name or UUID"
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   # Full secret-resolution coverage (ubuntu only): all shapes, both delivery paths, both export-env branches. Per-OS resolution is covered by the smoke job below.
   test-service-account:

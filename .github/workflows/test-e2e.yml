@@ -21,6 +21,9 @@ concurrency:
           format('e2e-{0}', github.ref) }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   check-external-pr:
     runs-on: ubuntu-latest
@@ -55,20 +58,23 @@ jobs:
             fi
           elif [ "${{ github.event_name }}" == "repository_dispatch" ]; then
             # For repository_dispatch events (ok-to-test), check if sha matches
-            SHA_PARAM="${{ github.event.client_payload.slash_command.args.named.sha }}"
-            PR_HEAD_SHA="${{ github.event.client_payload.pull_request.head.sha }}"
-
+            # SHA_PARAM is the full commit SHA the maintainer approved in the comment.
+            # Only that exact commit is ever checked out; the PR head is used solely to
+            # confirm the approved commit is still the head.
             echo "Checking dispatch event conditions..."
             echo "SHA from command: $SHA_PARAM"
             echo "PR head SHA: $PR_HEAD_SHA"
 
-            if [ -n "$SHA_PARAM" ] && [[ "$PR_HEAD_SHA" == *"$SHA_PARAM"* ]]; then
+            if [[ ! "$SHA_PARAM" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "condition=skip" >> $GITHUB_OUTPUT
+              echo "Setting condition=skip (sha must be the full 40-character lowercase commit SHA)"
+            elif [ "$PR_HEAD_SHA" != "$SHA_PARAM" ]; then
+              echo "condition=skip" >> $GITHUB_OUTPUT
+              echo "Setting condition=skip (sha does not match PR head)"
+            else
               echo "condition=dispatch-event" >> $GITHUB_OUTPUT
               echo "Setting condition=dispatch-event (sha matches)"
-              echo "ref=$PR_HEAD_SHA" >> $GITHUB_OUTPUT
-            else
-              echo "condition=skip" >> $GITHUB_OUTPUT
-              echo "Setting condition=skip (sha does not match or empty)"
+              echo "ref=$SHA_PARAM" >> $GITHUB_OUTPUT
             fi
           elif [ "${{ github.event_name }}" == "push" ] && [ "${REF_NAME}" == "main" ]; then
             echo "condition=push-to-main" >> $GITHUB_OUTPUT
@@ -82,8 +88,15 @@ jobs:
 
         env:
           REF_NAME: ${{ github.ref_name }}
+          SHA_PARAM: ${{ github.event.client_payload.slash_command.args.named.sha }}
+          PR_HEAD_SHA: ${{ github.event.client_payload.pull_request.head.sha }}
   e2e:
     needs: check-external-pr
+    # Upper bound for the called workflow's jobs. Never grant write access to
+    # contents here: this job runs approved fork code.
+    permissions:
+      contents: read
+      id-token: write # For the Workload Identity test job
     if: |
       (needs.check-external-pr.outputs.condition == 'pr-creation-maintainer')
       ||
