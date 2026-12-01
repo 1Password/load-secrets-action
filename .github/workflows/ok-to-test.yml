@@ -1,4 +1,5 @@
-# Write comments "/ok-to-test sha=<hash>" on a pull request. This will emit a repository_dispatch event.
+# Write comments "/ok-to-test sha=<full 40-character commit SHA>" on a pull request. This will emit a repository_dispatch event.
+# Short or partial SHAs are rejected; E2E runs check out exactly the approved SHA.
 name: Ok To Test
 
 on:
