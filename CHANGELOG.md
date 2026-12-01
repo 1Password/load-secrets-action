@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Secret references are now detected by reading environment variables directly instead of running `op env ls`. Variables are matched against the documented secret reference syntax. ([#196](https://github.com/1Password/load-secrets-action/pull/196))
 
+### Fixed
+
+- When app-updates.agilebits.com is unavailable, the Docker Hub fallback now skips versions that aren't downloadable yet (the Docker image can be tagged before the CLI is published to the download CDN) and uses the newest one that is, instead of failing the install with a 404.
+
 ## [5.0.1] - 2026-08-18
 
 ### Changed

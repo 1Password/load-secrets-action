@@ -1,6 +1,13 @@
+import os from "os";
+
 import * as core from "@actions/core";
 import semver from "semver";
 
+import {
+	archMap,
+	cliUrlBuilder,
+	type SupportedPlatform,
+} from "../github-action/cli-installer/cli-installer";
 import {
 	type DockerHubTagsResponse,
 	ReleaseChannel,
@@ -13,6 +20,8 @@ const APP_UPDATES_URL = "https://app-updates.agilebits.com/latest";
 const DOCKER_HUB_TAGS_URL =
 	"https://hub.docker.com/v2/repositories/1password/op/tags/?page_size=100&ordering=last_updated";
 const FETCH_TIMEOUT_MS = 10_000;
+// Newest Docker Hub tags to try before falling back to the baked-in version.
+const MAX_DOCKER_HUB_CANDIDATES = 3;
 
 /**
  * Returns the latest version of the 1Password CLI for the given release channel.
@@ -100,19 +109,54 @@ const getLatestVersionFromDockerHub = async (
 
 	// Beta tags like 2.37.0-beta.01 aren't valid semver so strip it only to sort them,
 	// then return the original tag unchanged.
-	const version = candidates
+	const sorted = candidates
 		.map((tag) => ({
 			tag,
 			normalized: tag.replace(/-beta\.0*(\d+)/, "-beta.$1"),
 		}))
 		.filter(({ normalized }) => semver.valid(normalized))
-		.sort((a, b) => semver.rcompare(a.normalized, b.normalized))[0]?.tag;
+		.sort((a, b) => semver.rcompare(a.normalized, b.normalized))
+		.map(({ tag }) => tag);
 
-	if (!version) {
+	if (sorted.length === 0) {
 		throw new Error(`No ${channel} versions found`);
 	}
 
-	validateVersion(version);
+	// The Docker image can be tagged before the release reaches the download CDN, so
+	// the newest tag may not be installable yet. Use the newest one that is.
+	for (const version of sorted.slice(0, MAX_DOCKER_HUB_CANDIDATES)) {
+		validateVersion(version);
+		if (await isPublishedOnCdn(version)) {
+			return version;
+		}
+		core.info(
+			`Docker Hub lists ${version} but it is not published on the download CDN yet; trying an older version`,
+		);
+	}
 
-	return version;
+	throw new Error(
+		`None of the ${MAX_DOCKER_HUB_CANDIDATES} newest ${channel} versions on Docker Hub are published on the download CDN`,
+	);
+};
+
+// Only a definite 404 counts as "not published", so a flaky HEAD request can't
+// push the install onto an older version.
+const isPublishedOnCdn = async (version: string): Promise<boolean> => {
+	const platform = os.platform();
+	const arch = archMap[os.arch()];
+	if (!(platform in cliUrlBuilder) || !arch) {
+		// Unsupported platform or arch: the installer reports that itself.
+		return true;
+	}
+	const url = cliUrlBuilder[platform as SupportedPlatform](`v${version}`, arch);
+
+	try {
+		const res = await fetch(url, {
+			method: "HEAD",
+			signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+		});
+		return res.status !== 404;
+	} catch {
+		return true;
+	}
 };
