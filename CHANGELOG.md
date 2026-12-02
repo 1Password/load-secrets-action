@@ -7,10 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.2] - 2026-12-02
+
 ### Changed
 
 - Secret references are now detected by reading environment variables directly instead of running `op env ls`. Variables are matched against the documented secret reference syntax. ([#196](https://github.com/1Password/load-secrets-action/pull/196))
-- Update the 1Password JavaScript SDK to 0.6.0 and clarify how Workload Identity loads secrets from a 1Password Environment. ([#206](https://github.com/1Password/load-secrets-action/pull/206))
+- Bump the 1Password JavaScript SDK from `0.5.0` to `0.6.0` and update the Workload Identity documentation to reflect the rename from `variables` to `secrets` in 1Password Environments. ([#206](https://github.com/1Password/load-secrets-action/pull/206))
+- Refresh the built-in 1Password CLI fallback versions to `2.43.0` for stable and `2.44.0-beta.02` for beta.
+
+### Security
+
+- Update the bundled `undici` dependency from `6.24.1` to `6.29.1` to address security advisories.
 
 ## [5.0.1] - 2026-08-18
 
@@ -217,7 +224,8 @@ This release restores backward compatibility with earlier `v1` versions. Version
 - Action (`1password/load-secrets-action@v1`) to load secrets from 1Password into environment variables. ([#1](https://github.com/1Password/load-secrets-action/pull/1))
 - Action (`1password/load-secrets-action/configure@v1`) to persist 1Password Connect configuration. ([#1](https://github.com/1Password/load-secrets-action/pull/1))
 
-[Unreleased]: https://github.com/1Password/load-secrets-action/compare/v5.0.1...HEAD
+[Unreleased]: https://github.com/1Password/load-secrets-action/compare/v5.0.2...HEAD
+[5.0.2]: https://github.com/1Password/load-secrets-action/compare/v5.0.1...v5.0.2
 [5.0.1]: https://github.com/1Password/load-secrets-action/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/1Password/load-secrets-action/compare/v4.1.1...v5.0.0
 [4.1.1]: https://github.com/1Password/load-secrets-action/compare/v4.0.1...v4.1.1
