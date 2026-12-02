@@ -36,7 +36,7 @@ export const loadSecretsFromSDK = async (
 
 	const envNames: string[] = [];
 	for (const { name, value } of secrets) {
-		core.info(`Populating variable: ${name}`);
+		core.info(`Populating secret: ${name}`);
 		if (shouldExportEnv) {
 			core.exportVariable(name, value);
 		} else {
