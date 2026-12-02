@@ -1,11 +1,11 @@
 import * as core from "@actions/core";
-import { createClient } from "@1password/sdk";
+import { createClient, type GetVariablesResponse } from "@1password/sdk";
 import { envManagedVariables } from "./constants";
 import { getOIDCToken, loadSecretsFromSDK } from "./sdk-client";
 
 jest.mock("@1password/sdk");
 
-const mockGetVariables = jest.fn();
+const mockGetVariables = jest.fn<Promise<GetVariablesResponse>, [string]>();
 
 beforeEach(() => {
 	jest.clearAllMocks();
@@ -30,18 +30,19 @@ describe("loadSecretsFromSDK", () => {
 	const environmentId = "environment-uuid";
 	const integrationKey = "integration-key";
 
-	const variables = [
-		{ name: "DOCKERHUB_USERNAME", value: "myuser" },
-		{ name: "DOCKERHUB_TOKEN", value: "mypassword" },
+	const secrets = [
+		{ name: "DOCKERHUB_USERNAME", value: "myuser", masked: false },
+		{ name: "DOCKERHUB_TOKEN", value: "mypassword", masked: true },
 	];
 
 	beforeEach(() => {
-		mockGetVariables.mockResolvedValue({ variables });
+		mockGetVariables.mockResolvedValue({ variables: secrets });
 	});
 
 	it("sets secrets as step outputs by default", async () => {
 		await loadSecretsFromSDK(workloadId, environmentId, integrationKey, false);
 
+		expect(mockGetVariables).toHaveBeenCalledWith(environmentId);
 		expect(core.setOutput).toHaveBeenCalledWith("DOCKERHUB_USERNAME", "myuser");
 		expect(core.setOutput).toHaveBeenCalledWith(
 			"DOCKERHUB_TOKEN",
@@ -80,7 +81,7 @@ describe("loadSecretsFromSDK", () => {
 	describe("when secret value is empty string", () => {
 		beforeEach(() => {
 			mockGetVariables.mockResolvedValue({
-				variables: [{ name: "EMPTY_SECRET", value: "" }],
+				variables: [{ name: "EMPTY_SECRET", value: "", masked: true }],
 			});
 		});
 
@@ -104,7 +105,7 @@ describe("loadSecretsFromSDK", () => {
 		});
 	});
 
-	it("does not export OP_MANAGED_VARIABLES when no variables are returned", async () => {
+	it("does not export OP_MANAGED_VARIABLES when no secrets are returned", async () => {
 		mockGetVariables.mockResolvedValue({ variables: [] });
 
 		await loadSecretsFromSDK(workloadId, environmentId, integrationKey, true);

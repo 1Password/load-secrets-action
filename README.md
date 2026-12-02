@@ -113,7 +113,7 @@ jobs:
           OP_INTEGRATION_KEY: ${{ secrets.OP_INTEGRATION_KEY }}
 ```
 
-Unlike the Service Account and Connect flows, you don't select secrets with individual `op://` references. Instead, **all variables defined in the configured 1Password environment are loaded** and each one is exported as an environment variable (or set as a step output). Scope your environment to only the variables you want available to the job.
+With Workload Identity, the action loads **all secrets in the configured 1Password Environment** without individual `op://` references. It sets each secret as a step output by default or exports it as an environment variable when `export-env: true`. Include only the secrets your job needs in that Environment.
 
 If only some of the three variables are set, or if they're combined with another authentication method, the action fails with a configuration error.
 

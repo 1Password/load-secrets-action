@@ -255,6 +255,32 @@ module.exports.init_client = function(config) {
     return ret;
 };
 
+/**
+ * Initializes an SDK client with an OIDC token fetcher.
+ * The `fetcher` parameter is a JS function `(string) => Promise<string>`.
+ * @param {string} config
+ * @param {Function} fetcher
+ * @returns {Promise<string>}
+ */
+module.exports.init_client_oidc = function(config, fetcher) {
+    const ptr0 = passStringToWasm0(config, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.init_client_oidc(ptr0, len0, fetcher);
+    return ret;
+};
+
+/**
+ * Handles all asynchronous invocations to the SDK core received from the SDK.
+ * @param {string} parameters
+ * @returns {Promise<string>}
+ */
+module.exports.invoke = function(parameters) {
+    const ptr0 = passStringToWasm0(parameters, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.invoke(ptr0, len0);
+    return ret;
+};
+
 function takeFromExternrefTable0(idx) {
     const value = wasm.__wbindgen_export_2.get(idx);
     wasm.__externref_table_dealloc(idx);
@@ -287,20 +313,6 @@ module.exports.invoke_sync = function(parameters) {
 };
 
 /**
- * Initializes an SDK client with an OIDC token fetcher.
- * The `fetcher` parameter is a JS function `(string) => Promise<string>`.
- * @param {string} config
- * @param {Function} fetcher
- * @returns {Promise<string>}
- */
-module.exports.init_client_oidc = function(config, fetcher) {
-    const ptr0 = passStringToWasm0(config, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.init_client_oidc(ptr0, len0, fetcher);
-    return ret;
-};
-
-/**
  * Drops a client, releasing the memory allocated for it.
  * @param {string} client_id
  */
@@ -313,29 +325,19 @@ module.exports.release_client = function(client_id) {
     }
 };
 
-/**
- * Handles all asynchronous invocations to the SDK core received from the SDK.
- * @param {string} parameters
- * @returns {Promise<string>}
- */
-module.exports.invoke = function(parameters) {
-    const ptr0 = passStringToWasm0(parameters, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.invoke(ptr0, len0);
-    return ret;
-};
-
 function __wbg_adapter_30(arg0, arg1) {
-    wasm._dyn_core__ops__function__FnMut_____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__ha87580c8ddcf1766(arg0, arg1);
+    wasm._dyn_core_9b3796e30d99ddb7___ops__function__FnMut_____Output______as_wasm_bindgen_a1c2c0949f00ba90___closure__WasmClosure___describe__invoke______(arg0, arg1);
 }
 
 function __wbg_adapter_33(arg0, arg1, arg2) {
-    wasm.closure3862_externref_shim(arg0, arg1, arg2);
+    wasm.closure3986_externref_shim(arg0, arg1, arg2);
 }
 
-function __wbg_adapter_147(arg0, arg1, arg2, arg3) {
-    wasm.closure3973_externref_shim(arg0, arg1, arg2, arg3);
+function __wbg_adapter_161(arg0, arg1, arg2, arg3) {
+    wasm.closure4162_externref_shim(arg0, arg1, arg2, arg3);
 }
+
+const __wbindgen_enum_ReferrerPolicy = ["", "no-referrer", "no-referrer-when-downgrade", "origin", "origin-when-cross-origin", "unsafe-url", "same-origin", "strict-origin", "strict-origin-when-cross-origin"];
 
 const __wbindgen_enum_RequestCache = ["default", "no-store", "reload", "no-cache", "force-cache", "only-if-cached"];
 
@@ -375,7 +377,7 @@ module.exports.__wbg_call_7cccdd69e0791ae2 = function() { return handleError(fun
     return ret;
 }, arguments) };
 
-module.exports.__wbg_clearTimeout_42d9ccd50822fd3a = function(arg0) {
+module.exports.__wbg_clearTimeout_b574c00cc8d0a7b4 = function(arg0) {
     const ret = clearTimeout(arg0);
     return ret;
 };
@@ -390,12 +392,17 @@ module.exports.__wbg_done_769e5ede4b31c67b = function(arg0) {
     return ret;
 };
 
+module.exports.__wbg_entries_2a52db465d0421fb = function(arg0) {
+    const ret = arg0.entries();
+    return ret;
+};
+
 module.exports.__wbg_fetch_509096533071c657 = function(arg0, arg1) {
     const ret = arg0.fetch(arg1);
     return ret;
 };
 
-module.exports.__wbg_fetch_6bbc32f991730587 = function(arg0) {
+module.exports.__wbg_fetch_cdb1039578669ec7 = function(arg0) {
     const ret = fetch(arg0);
     return ret;
 };
@@ -422,6 +429,11 @@ module.exports.__wbg_get_67b2ba62fc30de12 = function() { return handleError(func
     const ret = Reflect.get(arg0, arg1);
     return ret;
 }, arguments) };
+
+module.exports.__wbg_get_b9b93047fe3cf45b = function(arg0, arg1) {
+    const ret = arg0[arg1 >>> 0];
+    return ret;
+};
 
 module.exports.__wbg_has_a5ea9117f258a0ec = function() { return handleError(function (arg0, arg1) {
     const ret = Reflect.has(arg0, arg1);
@@ -466,8 +478,8 @@ module.exports.__wbg_instanceof_WorkerGlobalScope_dbdbdea7e3b56493 = function(ar
     return ret;
 };
 
-module.exports.__wbg_iterator_9a24c88df860dc65 = function() {
-    const ret = Symbol.iterator;
+module.exports.__wbg_isArray_a1eab7e0d067391b = function(arg0) {
+    const ret = Array.isArray(arg0);
     return ret;
 };
 
@@ -518,7 +530,7 @@ module.exports.__wbg_new_23a2665fac83c611 = function(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_147(a, state0.b, arg0, arg1);
+                return __wbg_adapter_161(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -569,11 +581,6 @@ module.exports.__wbg_newwithstrandinit_06c535e0a867c635 = function() { return ha
     const ret = new Request(getStringFromWasm0(arg0, arg1), arg2);
     return ret;
 }, arguments) };
-
-module.exports.__wbg_next_25feadfc0913fea9 = function(arg0) {
-    const ret = arg0.next;
-    return ret;
-};
 
 module.exports.__wbg_next_6574e1a8a62d1055 = function() { return handleError(function (arg0) {
     const ret = arg0.next();
@@ -633,7 +640,7 @@ module.exports.__wbg_self_b29ea9f89ecb0567 = function() { return handleError(fun
     return ret;
 }, arguments) };
 
-module.exports.__wbg_setTimeout_4ec014681668a581 = function(arg0, arg1) {
+module.exports.__wbg_setTimeout_b505d2d2988feea1 = function(arg0, arg1) {
     const ret = setTimeout(arg0, arg1);
     return ret;
 };
@@ -664,6 +671,14 @@ module.exports.__wbg_setmethod_3c5280fe5d890842 = function(arg0, arg1, arg2) {
 
 module.exports.__wbg_setmode_5dc300b865044b65 = function(arg0, arg1) {
     arg0.mode = __wbindgen_enum_RequestMode[arg1];
+};
+
+module.exports.__wbg_setreferrer_fea46c1230e5e29a = function(arg0, arg1, arg2) {
+    arg0.referrer = getStringFromWasm0(arg1, arg2);
+};
+
+module.exports.__wbg_setreferrerpolicy_b73612479f761b6f = function(arg0, arg1) {
+    arg0.referrerPolicy = __wbindgen_enum_ReferrerPolicy[arg1];
 };
 
 module.exports.__wbg_setsignal_75b21ef3a81de905 = function(arg0, arg1) {
@@ -704,11 +719,6 @@ module.exports.__wbg_status_f6360336ca686bf0 = function(arg0) {
     const ret = arg0.status;
     return ret;
 };
-
-module.exports.__wbg_stringify_f7ed6987935b4a24 = function() { return handleError(function (arg0) {
-    const ret = JSON.stringify(arg0);
-    return ret;
-}, arguments) };
 
 module.exports.__wbg_subarray_aa9065fa9dc5df96 = function(arg0, arg1, arg2) {
     const ret = arg0.subarray(arg1 >>> 0, arg2 >>> 0);
@@ -768,13 +778,13 @@ module.exports.__wbindgen_cb_drop = function(arg0) {
     return ret;
 };
 
-module.exports.__wbindgen_closure_wrapper13816 = function(arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 3841, __wbg_adapter_30);
+module.exports.__wbindgen_closure_wrapper14176 = function(arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 3969, __wbg_adapter_30);
     return ret;
 };
 
-module.exports.__wbindgen_closure_wrapper13863 = function(arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 3863, __wbg_adapter_33);
+module.exports.__wbindgen_closure_wrapper14219 = function(arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 3987, __wbg_adapter_33);
     return ret;
 };
 
@@ -918,6 +928,9 @@ const createClientWithCore = (config, core) => __awaiter(void 0, void 0, void 0,
     if (!config.auth && !config.oidcFetcher) {
         throw new Error("createClient requires either `auth` (service account token) or `oidcFetcher` (workload identity).");
     }
+    if (config.auth && config.oidcFetcher) {
+        throw new Error("createClient accepts either `auth` or `oidcFetcher` (workload identity), not both.");
+    }
     if (config.oidcFetcher && !config.workloadDetails) {
         throw new Error("`oidcFetcher` (workload identity) requires `workloadDetails` to be set.");
     }
@@ -925,8 +938,12 @@ const createClientWithCore = (config, core) => __awaiter(void 0, void 0, void 0,
     if (authConfig.accountName) {
         core.setInner(new shared_lib_core_js_1.SharedLibCore(authConfig.accountName));
     }
-    const clientId = config.oidcFetcher
-        ? yield core.initClientOidc(authConfig, config.oidcFetcher)
+    const clientId = config.oidcFetcher && config.workloadDetails
+        ? yield core.initClientOidc({
+            integrationName: config.integrationName,
+            integrationVersion: config.integrationVersion,
+            workloadDetails: config.workloadDetails,
+        }, config.oidcFetcher)
         : yield core.initClient(authConfig);
     const inner = new core_js_1.InnerClient(parseInt(clientId, 10), core, authConfig);
     const client = new client_js_1.Client(inner);
@@ -989,7 +1006,6 @@ const clientAuthConfig = (userConfig) => {
         os: (0, exports.getOsName)(),
         osVersion: defaultOsVersion,
         architecture: os_1.default.arch(),
-        workloadDetails: userConfig.workloadDetails,
     };
 };
 exports.clientAuthConfig = clientAuthConfig;
@@ -1186,6 +1202,8 @@ class Environments {
     }
     /**
      * Get environment variables belonging to an Environment.
+     *
+     * `get_variables` is deprecated use `list_secrets` instead.
      */
     getVariables(environmentId) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -1201,6 +1219,247 @@ class Environments {
                 },
             };
             return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Create a new Environment.
+     *
+     * `environment_name` accepts a name for the new Environment. A name that
+     * is empty or starts or ends with whitespace is an error.
+     */
+    create(environmentName) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsCreate",
+                        parameters: {
+                            environment_name: environmentName,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Get an Environment by name or ID.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     */
+    get(environmentNameId) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsGet",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * List all accessible Environments.
+     */
+    list() {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsList",
+                        parameters: {},
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Edit an existing Environment.
+     *
+     * `environment_name_id` accepts an ID or name for the Environment. A name
+     * that matches more than one Environment is an error.
+     *
+     * `name` accepts the new name for the Environment. A name that is empty
+     * or starts or ends with whitespace is an error.
+     */
+    edit(environmentNameId, name) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsEdit",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                            name,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Delete an Environment by name or ID.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     */
+    delete(environmentNameId) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsDelete",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                        },
+                    },
+                },
+            };
+            yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig);
+        });
+    }
+    /**
+     * Get a single secret from an Environment.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     *
+     * `secret_name` is the name of the secret to get. A name that
+     * matches more than one secret in the Environment is an error.
+     *
+     * `reveal` controls whether a concealed secret's value is returned;
+     * when `reveal` is `false`, a concealed value is withheld.
+     */
+    getSecret(environmentNameId, secretName, reveal) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsGetSecret",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                            secret_name: secretName,
+                            reveal,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * List all secrets in an Environment.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     *
+     * `reveal` controls whether concealed secrets' values are returned;
+     * when `reveal` is `false`, concealed values are withheld.
+     */
+    listSecrets(environmentNameId, reveal) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsListSecrets",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                            reveal,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Create a secret in an Environment.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     */
+    createSecret(environmentNameId, input) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsCreateSecret",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                            input,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Edit a single secret in an Environment.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     *
+     * `secret_name` is the name of the secret to edit. A name that
+     * matches more than one secret in the Environment is an error.
+     */
+    editSecret(environmentNameId, secretName, input) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsEditSecret",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                            secret_name: secretName,
+                            input,
+                        },
+                    },
+                },
+            };
+            return JSON.parse(yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig), types_js_1.ReviverFunc);
+        });
+    }
+    /**
+     * Delete a single secret from an Environment.
+     *
+     * `environment_name_id` accepts either the Environment's name or its
+     * ID; a name that matches more than one Environment is an error.
+     *
+     * `secret_name` is the name of the secret to delete. A name that
+     * matches more than one secret in the Environment is an error.
+     */
+    deleteSecret(environmentNameId, secretName) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const invocationConfig = {
+                invocation: {
+                    clientId: __classPrivateFieldGet(this, _Environments_inner, "f").id,
+                    parameters: {
+                        name: "EnvironmentsDeleteSecret",
+                        parameters: {
+                            environment_name_id: environmentNameId,
+                            secret_name: secretName,
+                        },
+                    },
+                },
+            };
+            yield __classPrivateFieldGet(this, _Environments_inner, "f").invoke(invocationConfig);
         });
     }
 }
@@ -2043,29 +2302,30 @@ const find1PasswordLibPath = () => {
  * SharedLibCore: wrapper around the dynamically loaded shared library
  */
 class SharedLibCore {
+    /**
+     * Loads the 1Password desktop app's shared library.
+     *
+     * Throws if the desktop app can't be found or its library can't be loaded, so
+     * `createClient` rejects and the caller can handle it (for example, fall back
+     * to another auth method). It doesn't log the error itself.
+     */
     constructor(accountName) {
         this.lib = null;
-        try {
-            const libPath = find1PasswordLibPath();
-            const moduleStub = { exports: {} };
-            process.dlopen(moduleStub, libPath);
-            // Safely check the structure of the loaded module before casting.
-            if (typeof moduleStub === "object" &&
-                moduleStub !== null &&
-                typeof moduleStub.exports === "object" &&
-                moduleStub.exports !== null &&
-                "sendMessage" in moduleStub.exports &&
-                typeof moduleStub.exports.sendMessage ===
-                    "function") {
-                this.lib = moduleStub.exports;
-            }
-            else {
-                throw new Error("Failed to initialize native library: sendMessage function not found on module.");
-            }
+        const libPath = find1PasswordLibPath();
+        const moduleStub = { exports: {} };
+        process.dlopen(moduleStub, libPath);
+        // Safely check the structure of the loaded module before casting.
+        if (typeof moduleStub === "object" &&
+            moduleStub !== null &&
+            typeof moduleStub.exports === "object" &&
+            moduleStub.exports !== null &&
+            "sendMessage" in moduleStub.exports &&
+            typeof moduleStub.exports.sendMessage ===
+                "function") {
+            this.lib = moduleStub.exports;
         }
-        catch (e) {
-            console.error("A critical error occurred while loading the native addon:", e);
-            this.lib = null;
+        else {
+            throw new Error("Failed to initialize native library: sendMessage function not found on module.");
         }
         this.acccountName = accountName;
     }
@@ -2628,9 +2888,9 @@ _Vaults_inner = new WeakMap();
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SDK_BUILD_NUMBER = exports.SDK_VERSION = void 0;
-exports.SDK_VERSION = "0.5.0";
-exports.SDK_BUILD_NUMBER = "0050002";
-const SDK_CORE_VERSION = "0.5.0";
+exports.SDK_VERSION = "0.6.0";
+exports.SDK_BUILD_NUMBER = "0060001";
+const SDK_CORE_VERSION = "0.6.0";
 
 
 /***/ }),
@@ -36738,8 +36998,8 @@ function getExecOutput(commandLine, args, options) {
         let stdout = '';
         let stderr = '';
         //Using string decoder covers the case where a mult-byte character is split
-        const stdoutDecoder = new external_string_decoder_.StringDecoder('utf8');
-        const stderrDecoder = new external_string_decoder_.StringDecoder('utf8');
+        const stdoutDecoder = new StringDecoder('utf8');
+        const stderrDecoder = new StringDecoder('utf8');
         const originalStdoutListener = (_a = options === null || options === void 0 ? void 0 : options.listeners) === null || _a === void 0 ? void 0 : _a.stdout;
         const originalStdErrListener = (_b = options === null || options === void 0 ? void 0 : options.listeners) === null || _b === void 0 ? void 0 : _b.stderr;
         const stdErrListener = (data) => {
@@ -38294,7 +38554,6 @@ const authErr = `Authentication error with environment variables: you must set o
 
 
 
-
 // Returns the Workload Identity configuration when all variables are set,
 // or null when none are set (so the CLI auth path can be used instead).
 // Throws if the configuration is only partially set, or if it is combined
@@ -38338,7 +38597,7 @@ const validateAuth = () => {
 };
 const extractSecret = (envName, shouldExportEnv) => {
     info(`Populating variable: ${envName}`);
-    const ref = process.env[envName];
+    const ref = process.env[envName]?.trim();
     if (!ref) {
         return;
     }
@@ -38358,7 +38617,11 @@ const extractSecret = (envName, shouldExportEnv) => {
         setSecret(secretValue);
     }
 };
-const loadSecrets = async (shouldExportEnv) => {
+const secretReferencePattern = /^op:\/\/[\w .-]+\/[\w .-]+(?:\/[\w .-]*)?\/[\w .-]+(?:\?[\w .-]*=[\w .-]*)?$/;
+const getSecretReferenceEnvNames = (env = process.env) => Object.entries(env)
+    .filter(([, value]) => value && secretReferencePattern.test(value.trim()))
+    .map(([name]) => name);
+const loadSecrets = (shouldExportEnv) => {
     // Strip any prerelease suffix; semverToInt only accepts MAJOR.MINOR.PATCH.
     const [releaseVersion] = package_namespaceObject.rE.split("-");
     (0,dist.setClientInfo)({
@@ -38366,14 +38629,13 @@ const loadSecrets = async (shouldExportEnv) => {
         id: "GHA",
         build: (0,dist.semverToInt)(releaseVersion ?? package_namespaceObject.rE),
     });
-    // Load secrets from environment variables using 1Password CLI.
+    // Load secrets from environment variables using process.env.
     // Iterate over them to find 1Password references, extract the secret values,
     // and make them available in the next steps either as step outputs or as environment variables.
-    const res = await getExecOutput(`sh -c "op env ls"`);
-    if (res.stdout === "") {
+    const envs = getSecretReferenceEnvNames();
+    if (envs.length === 0) {
         return;
     }
-    const envs = res.stdout.replace(/\n+$/g, "").split(/\r?\n/);
     for (const envName of envs) {
         extractSecret(envName, shouldExportEnv);
     }
@@ -38416,9 +38678,10 @@ const loadSecretsFromSDK = async (workloadId, environmentId, integrationKey, sho
         },
     });
     info("Authenticated with Workload Identity.");
-    const { variables } = await client.environments.getVariables(environmentId);
+    // SDK 0.6.0 still requires getVariables() for Workload Identity clients.
+    const { variables: secrets } = await client.environments.getVariables(environmentId);
     const envNames = [];
-    for (const { name, value } of variables) {
+    for (const { name, value } of secrets) {
         info(`Populating variable: ${name}`);
         if (shouldExportEnv) {
             exportVariable(name, value);
@@ -38476,7 +38739,7 @@ const loadSecretsAction = async () => {
             // Download and install the CLI
             await installCLI();
             // Load secrets
-            await loadSecrets(shouldExportEnv);
+            loadSecrets(shouldExportEnv);
         }
     }
     catch (error) {
