@@ -291,27 +291,6 @@ jobs:
           TEST_SSH_KEY_OPENSSH: "op://${{ secrets.VAULT }}/test-ssh-key/private key?ssh-format=openssh"
           OP_ENV_FILE: ./tests/.env.tpl
 
-      - name: Capture Connect health and log signals
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          # Only publish known health states and fixed error text in this public workflow.
-          for port in 8080 8081; do
-            printf 'Connect health on port %s\n' "$port"
-            curl --silent --fail --max-time 3 "http://localhost:$port/health" |
-              jq -r '(.dependencies // [])[] |
-                select(.service | IN("sync", "sqlite", "account_data", "api")) |
-                [.service, (if (.status | IN("ACTIVE", "TOKEN_NEEDED", "INACTIVE", "UNHEALTHY", "ERROR", "READY", "SYNCING", "HEALTHY")) then .status else "OTHER" end)] |
-                @tsv' || printf 'Health status unavailable\n'
-          done
-
-          for service in op-connect-api op-connect-sync; do
-            printf 'Connect log signals for %s\n' "$service"
-            docker compose -f tests/fixtures/docker-compose.yml logs --no-color --tail=150 "$service" 2>/dev/null |
-              grep -Eio 'failed to initiate|failed to initialize|failed to sign in|failed to start sync|failed to sync|failed to request|failed to register|failed to authenticate|unable to authenticate|auth\.LookupAuth|failed to decrypt|sync not ready|token needed|token expired|invalid token|invalid credentials|invalid session|unauthorized|forbidden|account (is )?(frozen|suspended|disabled)|read[- ]only|internal server error|server experienced a fatal error|context deadline exceeded|connection (refused|reset)|no such host|certificate signed by unknown authority|(HTTP|status( code)?)[ :="(]+(400|401|402|403|404|429|500|502|503|504)' |
-              sort | uniq -c || printf 'No matching log signals\n'
-          done
-
       - name: Assert test secret values [step output]
         env:
           ASSERT_WEBSITE: "false"
