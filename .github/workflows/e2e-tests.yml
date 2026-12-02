@@ -301,14 +301,14 @@ jobs:
             curl --silent --fail --max-time 3 "http://localhost:$port/health" |
               jq -r '(.dependencies // [])[] |
                 select(.service | IN("sync", "sqlite", "account_data", "api")) |
-                [.service, (if (.status | IN("ACTIVE", "TOKEN_NEEDED", "UNKNOWN", "INACTIVE", "UNHEALTHY", "ERROR", "READY", "SYNCING", "HEALTHY")) then .status else "OTHER" end)] |
+                [.service, (if (.status | IN("ACTIVE", "TOKEN_NEEDED", "INACTIVE", "UNHEALTHY", "ERROR", "READY", "SYNCING", "HEALTHY")) then .status else "OTHER" end)] |
                 @tsv' || printf 'Health status unavailable\n'
           done
 
           for service in op-connect-api op-connect-sync; do
             printf 'Connect log signals for %s\n' "$service"
             docker compose -f tests/fixtures/docker-compose.yml logs --no-color --tail=150 "$service" 2>/dev/null |
-              grep -Eio 'failed to initiate|failed to initialize|failed to sign in|failed to start sync|failed to sync|failed to request|failed to register|failed to authenticate|unable to authenticate|auth\.LookupAuth|failed to decrypt|sync not ready|token needed|token expired|invalid token|invalid credentials|invalid session|unauthorized|forbidden|account (is )?(frozen|suspended|disabled)|read[- ]only|internal server error|server experienced a fatal error|context deadline exceeded|connection (refused|reset)|no such host|certificate signed by unknown authority|notifying syncer of new token|failed to publishToken|failed to FindCredentialsUniqueKey|failed to get SymmetricUniqueKey|failed to encryptlocalAuthToken|syncer did not become healthy|syncer is healthy|token received, getting credentials and initializing API|unable to get credentials and initialize API|failed to FindCredentials|failed to SetConnectDevice|failed to NewAPI|startupJob failed|syncJob failed|syncer credentials bootstrap complete|syncer startup complete|sync complete|(HTTP|status( code)?)[ :="(]+(400|401|402|403|404|429|500|502|503|504)' |
+              grep -Eio 'failed to initiate|failed to initialize|failed to sign in|failed to start sync|failed to sync|failed to request|failed to register|failed to authenticate|unable to authenticate|auth\.LookupAuth|failed to decrypt|sync not ready|token needed|token expired|invalid token|invalid credentials|invalid session|unauthorized|forbidden|account (is )?(frozen|suspended|disabled)|read[- ]only|internal server error|server experienced a fatal error|context deadline exceeded|connection (refused|reset)|no such host|certificate signed by unknown authority|(HTTP|status( code)?)[ :="(]+(400|401|402|403|404|429|500|502|503|504)' |
               sort | uniq -c || printf 'No matching log signals\n'
           done
 
