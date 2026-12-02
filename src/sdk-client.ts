@@ -30,11 +30,13 @@ export const loadSecretsFromSDK = async (
 
 	core.info("Authenticated with Workload Identity.");
 
-	const { variables } = await client.environments.getVariables(environmentId);
+	// SDK 0.6.0 still requires getVariables() for Workload Identity clients.
+	const { variables: secrets } =
+		await client.environments.getVariables(environmentId);
 
 	const envNames: string[] = [];
-	for (const { name, value } of variables) {
-		core.info(`Populating variable: ${name}`);
+	for (const { name, value } of secrets) {
+		core.info(`Populating secret: ${name}`);
 		if (shouldExportEnv) {
 			core.exportVariable(name, value);
 		} else {
