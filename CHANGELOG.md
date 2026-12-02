@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Secret references are now detected by reading environment variables directly instead of running `op env ls`. Variables are matched against the documented secret reference syntax. ([#196](https://github.com/1Password/load-secrets-action/pull/196))
-- Update the 1Password JavaScript SDK to 0.6.0 and clarify how Workload Identity loads secrets from a 1Password Environment.
+- Update the 1Password JavaScript SDK to 0.6.0 and clarify how Workload Identity loads secrets from a 1Password Environment. ([#206](https://github.com/1Password/load-secrets-action/pull/206))
 
 ## [5.0.1] - 2026-08-18
 
