@@ -4,6 +4,6 @@
 import { ReleaseChannel } from "./constants";
 
 export const FALLBACK_VERSIONS: Record<ReleaseChannel, string> = {
-	[ReleaseChannel.latest]: "2.38.1",
-	[ReleaseChannel.latestBeta]: "2.39.0-beta.02",
+	[ReleaseChannel.latest]: "2.43.0",
+	[ReleaseChannel.latestBeta]: "2.44.0-beta.02",
 };
