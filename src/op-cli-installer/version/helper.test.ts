@@ -1,3 +1,5 @@
+import os from "os";
+
 import { ReleaseChannel } from "./constants";
 import { FALLBACK_VERSIONS } from "./fallback-versions";
 import { getLatestVersion } from "./helper";
@@ -31,6 +33,9 @@ const okResponse = (json: unknown): Response =>
 		json: async () => json,
 	}) as Response;
 
+const cdnResponse = (status: number): Response =>
+	({ ok: status < 400, status }) as Response;
+
 describe("getLatestVersion", () => {
 	beforeEach(() => {
 		jest.restoreAllMocks();
@@ -58,7 +63,8 @@ describe("getLatestVersion", () => {
 		jest
 			.spyOn(global, "fetch")
 			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
-			.mockResolvedValueOnce(okResponse(dockerHubResponse));
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockResolvedValueOnce(cdnResponse(200));
 
 		const version = await getLatestVersion(ReleaseChannel.latest);
 		expect(version).toBe("2.35.0");
@@ -68,7 +74,8 @@ describe("getLatestVersion", () => {
 		jest
 			.spyOn(global, "fetch")
 			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
-			.mockResolvedValueOnce(okResponse(dockerHubResponse));
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockResolvedValueOnce(cdnResponse(200));
 
 		const version = await getLatestVersion(ReleaseChannel.latestBeta);
 		expect(version).toBe("2.37.0-beta.02");
@@ -78,7 +85,8 @@ describe("getLatestVersion", () => {
 		jest
 			.spyOn(global, "fetch")
 			.mockRejectedValueOnce(new Error("network error"))
-			.mockResolvedValueOnce(okResponse(dockerHubResponse));
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockResolvedValueOnce(cdnResponse(200));
 
 		const version = await getLatestVersion(ReleaseChannel.latest);
 		expect(version).toBe("2.35.0");
@@ -88,7 +96,8 @@ describe("getLatestVersion", () => {
 		jest
 			.spyOn(global, "fetch")
 			.mockResolvedValueOnce(okResponse({}))
-			.mockResolvedValueOnce(okResponse(dockerHubResponse));
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockResolvedValueOnce(cdnResponse(200));
 
 		const version = await getLatestVersion(ReleaseChannel.latest);
 		expect(version).toBe("2.35.0");
@@ -112,5 +121,66 @@ describe("getLatestVersion", () => {
 
 		const version = await getLatestVersion(ReleaseChannel.latestBeta);
 		expect(version).toBe(FALLBACK_VERSIONS["latest-beta"]);
+	});
+
+	it("should skip a Docker Hub version that is not on the download CDN yet", async () => {
+		const fetchSpy = jest
+			.spyOn(global, "fetch")
+			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockResolvedValueOnce(cdnResponse(404))
+			.mockResolvedValueOnce(cdnResponse(200));
+
+		const version = await getLatestVersion(ReleaseChannel.latest);
+		expect(version).toBe("2.34.1");
+		expect(fetchSpy).toHaveBeenLastCalledWith(
+			expect.stringMatching(
+				/^https:\/\/cache\.agilebits\.com\/dist\/1P\/op2\/pkg\/v2\.34\.1\//,
+			),
+			expect.objectContaining({ method: "HEAD" }),
+		);
+	});
+
+	it("should check at most 3 Docker Hub versions against the download CDN", async () => {
+		const fetchSpy = jest
+			.spyOn(global, "fetch")
+			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
+			.mockResolvedValueOnce(
+				okResponse({
+					results: ["2.40.0", "2.39.0", "2.38.0", "2.37.0"].map((name) => ({
+						name,
+					})),
+				}),
+			)
+			.mockResolvedValue(cdnResponse(404));
+
+		const version = await getLatestVersion(ReleaseChannel.latest);
+		expect(version).toBe(FALLBACK_VERSIONS.latest);
+		// app-updates + Docker Hub + 3 HEAD checks
+		expect(fetchSpy).toHaveBeenCalledTimes(5);
+	});
+
+	it("should keep the Docker Hub version when the download CDN check itself fails", async () => {
+		jest
+			.spyOn(global, "fetch")
+			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockRejectedValueOnce(new TypeError("fetch failed"));
+
+		const version = await getLatestVersion(ReleaseChannel.latest);
+		expect(version).toBe("2.35.0");
+	});
+
+	it("should skip the download CDN check on an unsupported architecture", async () => {
+		jest.spyOn(os, "arch").mockReturnValue("mips");
+		const fetchSpy = jest
+			.spyOn(global, "fetch")
+			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
+			.mockResolvedValueOnce(okResponse(dockerHubResponse));
+
+		const version = await getLatestVersion(ReleaseChannel.latest);
+		expect(version).toBe("2.35.0");
+		// app-updates + Docker Hub, no HEAD check
+		expect(fetchSpy).toHaveBeenCalledTimes(2);
 	});
 });
