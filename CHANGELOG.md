@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update the bundled `undici` dependency from `6.24.1` to `6.29.1` to address security advisories.
 
+### Fixed
+
+- When app-updates.agilebits.com is unavailable, the Docker Hub fallback now skips versions that aren't downloadable yet (the Docker image can be tagged before the CLI is published to the download CDN) and uses the newest one that is, instead of failing the install with a 404.
+
 ## [5.0.1] - 2026-08-18
 
 ### Changed
