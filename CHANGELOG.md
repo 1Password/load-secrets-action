@@ -11,10 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Secret references are now detected by reading environment variables directly instead of running `op env ls`. Variables are matched against the documented secret reference syntax. ([#196](https://github.com/1Password/load-secrets-action/pull/196))
 
-### Security
-
-- **BREAKING:** Verify the 1Password CLI's signature on install for Linux, macOS, and Windows before adding it to PATH. Installs now fail if the signature can't be verified, for example when `gpg` isn't on PATH on a self-hosted Linux runner, or the CLI version was signed with a certificate the action doesn't recognize. Set the new `verify-signature` input to `false` to skip verification. ([#164](https://github.com/1Password/load-secrets-action/pull/164))
-
 ## [5.0.1] - 2026-08-18
 
 ### Changed
