@@ -25,8 +25,10 @@ export const verifyAuthenticodeSignature = async (
 ): Promise<void> => {
 	const escapedPath = opExePath.replace(/'/g, "''");
 	const script = [
-		`$sig = Get-AuthenticodeSignature -FilePath '${escapedPath}'`,
+		`$ErrorActionPreference = 'Stop'`,
+		`$sig = Get-AuthenticodeSignature -LiteralPath '${escapedPath}'`,
 		`"Status=$($sig.Status)"`,
+		`"SignerCN=$(if ($sig.SignerCertificate) { $sig.SignerCertificate.GetNameInfo('SimpleName', $false) })"`,
 		`"Subject=$($sig.SignerCertificate.Subject)"`,
 	].join("; ");
 
@@ -49,13 +51,12 @@ export const verifyAuthenticodeSignature = async (
 		);
 	}
 
-	// Confirm the signer is AgileBits, not some other publisher. Trailing comma
-	// anchors the CN value so e.g. "CN=AgilebitsAttacker, ..." cannot match.
-	const subject = fieldValue("Subject=") ?? "";
-	const expectedCn = `CN=${WINDOWS_SIGNER_SUBJECT_CN},`;
-	if (!subject.includes(expectedCn)) {
+	// Confirm the signer is AgileBits, not some other publisher. Exact match on the simple
+	// name (the CN), so a lookalike Subject like "CN=EvilCN=Agilebits, ..." doesn't pass.
+	if (fieldValue("SignerCN=") !== WINDOWS_SIGNER_SUBJECT_CN) {
+		const subject = fieldValue("Subject=") ?? "";
 		throw new Error(
-			`1Password CLI signature verification failed: signer Subject (${subject}) does not contain ${expectedCn} ` +
+			`1Password CLI signature verification failed: signer Subject (${subject}) does not have CN=${WINDOWS_SIGNER_SUBJECT_CN}. ` +
 				"If 1Password has rotated or renamed their signing identity, this action needs to be updated — please file an issue at https://github.com/1Password/load-secrets-action/issues.",
 		);
 	}

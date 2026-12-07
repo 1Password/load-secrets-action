@@ -53,6 +53,12 @@ export const verifyLinuxSignature = async (
 		// Verify op.sig against op using the imported key.
 		await runGpg([...baseArgs, "--verify", sigPath, opPath]);
 	} catch (err) {
+		if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+			throw new Error(
+				"1Password CLI signature verification failed: gpg was not found on PATH. " +
+					"Install gpg on the runner (for example the gnupg package), or set `verify-signature: false` to skip verification.",
+			);
+		}
 		const message = err instanceof Error ? err.message : String(err);
 		throw new Error(
 			`1Password CLI signature verification failed: ${message}. ` +

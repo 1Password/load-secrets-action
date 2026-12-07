@@ -8,15 +8,18 @@ export interface Installer {
 	installCli(): Promise<void>;
 }
 
-export const newCliInstaller = (version: string): Installer => {
+export const newCliInstaller = (
+	version: string,
+	shouldVerifySignature = true,
+): Installer => {
 	const platform = os.platform();
 	switch (platform) {
 		case "linux":
-			return new LinuxInstaller(version);
+			return new LinuxInstaller(version, shouldVerifySignature);
 		case "darwin":
-			return new MacOsInstaller(version);
+			return new MacOsInstaller(version, shouldVerifySignature);
 		case "win32":
-			return new WindowsInstaller(version);
+			return new WindowsInstaller(version, shouldVerifySignature);
 		default:
 			throw new Error(`Unsupported platform: ${platform}`);
 	}

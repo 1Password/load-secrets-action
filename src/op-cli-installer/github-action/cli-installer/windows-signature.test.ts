@@ -1,16 +1,17 @@
-import {
-	verifyAuthenticodeSignature,
-	WINDOWS_SIGNER_SUBJECT_CN,
-} from "./windows-signature";
+import { verifyAuthenticodeSignature } from "./windows-signature";
 
 describe("verifyAuthenticodeSignature", () => {
 	const OP_EXE = "C:\\op\\op.exe";
 
 	const buildAuthenticodeOutput = ({
 		status = "Valid",
-		subject = `CN=${WINDOWS_SIGNER_SUBJECT_CN}, O=Agilebits, C=CA`,
-	}: { status?: string; subject?: string } = {}): string =>
-		[`Status=${status}`, `Subject=${subject}`].join("\n") + "\n";
+		signerCn = "Agilebits",
+	}: { status?: string; signerCn?: string } = {}): string =>
+		[
+			`Status=${status}`,
+			`SignerCN=${signerCn}`,
+			`Subject=CN=${signerCn}, O=Agilebits, C=CA`,
+		].join("\n") + "\n";
 
 	const powershellRunner = (output: string) =>
 		jest.fn<Promise<string>, [string]>().mockResolvedValue(output);
@@ -33,10 +34,10 @@ describe("verifyAuthenticodeSignature", () => {
 
 	it("throws if the signer is not AgileBits", async () => {
 		const runner = powershellRunner(
-			buildAuthenticodeOutput({ subject: "CN=Attacker, O=Attacker, C=US" }),
+			buildAuthenticodeOutput({ signerCn: "EvilCN=Agilebits" }),
 		);
 		await expect(verifyAuthenticodeSignature(OP_EXE, runner)).rejects.toThrow(
-			/does not contain CN=Agilebits/,
+			/does not have CN=Agilebits/,
 		);
 	});
 });
