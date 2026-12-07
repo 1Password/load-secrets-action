@@ -55,4 +55,13 @@ describe("verifyLinuxSignature", () => {
 			verifyLinuxSignature(OP_PATH, SIG_PATH, runner),
 		).rejects.toThrow(/BAD signature/);
 	});
+
+	it("says gpg is missing when it isn't on PATH", async () => {
+		const runner = gpgRunner(
+			Object.assign(new Error("spawn gpg ENOENT"), { code: "ENOENT" }),
+		);
+		await expect(
+			verifyLinuxSignature(OP_PATH, SIG_PATH, runner),
+		).rejects.toThrow(/gpg was not found on PATH/);
+	});
 });

@@ -15,10 +15,6 @@ import { verifyAuthenticodeSignature } from "./windows-signature";
 export class WindowsInstaller extends CliInstaller implements Installer {
 	private readonly platform: SupportedPlatform = "win32"; // Node.js platform identifier for Windows
 
-	public constructor(version: string) {
-		super(version);
-	}
-
 	public async installCli(): Promise<void> {
 		const urlBuilder = cliUrlBuilder[this.platform];
 		await this.install(urlBuilder(this.version, this.arch));
@@ -34,9 +30,9 @@ export class WindowsInstaller extends CliInstaller implements Installer {
 		console.info("Installing 1Password CLI");
 		const extractedPath = await tc.extractZip(zipPath);
 
-		core.info("Verifying 1Password CLI signature");
-		await verifyAuthenticodeSignature(path.join(extractedPath, "op.exe"));
-		core.info("1Password CLI signature verified");
+		await this.verifySignature(async () =>
+			verifyAuthenticodeSignature(path.join(extractedPath, "op.exe")),
+		);
 
 		core.addPath(extractedPath);
 		core.info("1Password CLI installed");

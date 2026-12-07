@@ -36738,8 +36738,8 @@ function getExecOutput(commandLine, args, options) {
         let stdout = '';
         let stderr = '';
         //Using string decoder covers the case where a mult-byte character is split
-        const stdoutDecoder = new external_string_decoder_.StringDecoder('utf8');
-        const stderrDecoder = new external_string_decoder_.StringDecoder('utf8');
+        const stdoutDecoder = new StringDecoder('utf8');
+        const stderrDecoder = new StringDecoder('utf8');
         const originalStdoutListener = (_a = options === null || options === void 0 ? void 0 : options.listeners) === null || _a === void 0 ? void 0 : _a.stdout;
         const originalStdErrListener = (_b = options === null || options === void 0 ? void 0 : options.listeners) === null || _b === void 0 ? void 0 : _b.stderr;
         const stdErrListener = (data) => {
@@ -38137,9 +38137,20 @@ const cliUrlBuilder = {
 class CliInstaller {
     version;
     arch;
-    constructor(version) {
+    shouldVerifySignature;
+    constructor(version, shouldVerifySignature = true) {
         this.version = version;
         this.arch = this.getArch();
+        this.shouldVerifySignature = shouldVerifySignature;
+    }
+    async verifySignature(verify) {
+        if (!this.shouldVerifySignature) {
+            warning("Skipping 1Password CLI signature verification because verify-signature is set to false");
+            return;
+        }
+        info("Verifying 1Password CLI signature");
+        await verify();
+        info("1Password CLI signature verified");
     }
     async install(url) {
         console.info(`Downloading 1Password CLI from: ${url}`);
@@ -38197,6 +38208,10 @@ const verifyLinuxSignature = async (opPath, sigPath, runGpg = defaultGpgRunner) 
         await runGpg([...baseArgs, "--verify", sigPath, opPath]);
     }
     catch (err) {
+        if (err.code === "ENOENT") {
+            throw new Error("1Password CLI signature verification failed: gpg was not found on PATH. " +
+                "Install gpg on the runner (for example the gnupg package), or set `verify-signature: false` to skip verification.");
+        }
         const message = err instanceof Error ? err.message : String(err);
         throw new Error(`1Password CLI signature verification failed: ${message}. ` +
             "If 1Password has rotated their GPG signing key, this action needs to be updated — please file an issue at https://github.com/1Password/load-secrets-action/issues.");
@@ -38214,9 +38229,6 @@ const verifyLinuxSignature = async (opPath, sigPath, runGpg = defaultGpgRunner) 
 
 class LinuxInstaller extends CliInstaller {
     platform = "linux"; // Node.js platform identifier for Linux
-    constructor(version) {
-        super(version);
-    }
     async installCli() {
         const urlBuilder = cliUrlBuilder[this.platform];
         await this.install(urlBuilder(this.version, this.arch));
@@ -38226,9 +38238,7 @@ class LinuxInstaller extends CliInstaller {
         const downloadPath = await downloadTool(url);
         console.info("Installing 1Password CLI");
         const extractedPath = await extractZip(downloadPath);
-        info("Verifying 1Password CLI signature");
-        await verifyLinuxSignature(external_path_.join(extractedPath, "op"), external_path_.join(extractedPath, "op.sig"));
-        info("1Password CLI signature verified");
+        await this.verifySignature(async () => verifyLinuxSignature(external_path_.join(extractedPath, "op"), external_path_.join(extractedPath, "op.sig")));
         addPath(extractedPath);
         info("1Password CLI installed");
     }
@@ -38303,9 +38313,6 @@ const verifyMacOsPackageSignature = async (pkgPath, runPkgutil = defaultPkgutilR
 const macos_execFileAsync = (0,external_util_.promisify)(external_child_process_.execFile);
 class MacOsInstaller extends CliInstaller {
     platform = "darwin"; // Node.js platform identifier for macOS
-    constructor(version) {
-        super(version);
-    }
     async installCli() {
         const urlBuilder = cliUrlBuilder[this.platform];
         await this.install(urlBuilder(this.version));
@@ -38316,9 +38323,7 @@ class MacOsInstaller extends CliInstaller {
         const pkgPath = await downloadTool(downloadUrl);
         const pkgWithExtension = `${pkgPath}.pkg`;
         external_fs_.renameSync(pkgPath, pkgWithExtension);
-        info("Verifying 1Password CLI signature");
-        await verifyMacOsPackageSignature(pkgWithExtension);
-        info("1Password CLI signature verified");
+        await this.verifySignature(async () => verifyMacOsPackageSignature(pkgWithExtension));
         const expandDir = "temp-pkg";
         await macos_execFileAsync("pkgutil", ["--expand", pkgWithExtension, expandDir]);
         const payloadPath = external_path_.join(expandDir, "op.pkg", "Payload");
@@ -38352,8 +38357,10 @@ const defaultPowerShellRunner = async (script) => {
 const verifyAuthenticodeSignature = async (opExePath, runPowerShell = defaultPowerShellRunner) => {
     const escapedPath = opExePath.replace(/'/g, "''");
     const script = [
-        `$sig = Get-AuthenticodeSignature -FilePath '${escapedPath}'`,
+        `$ErrorActionPreference = 'Stop'`,
+        `$sig = Get-AuthenticodeSignature -LiteralPath '${escapedPath}'`,
         `"Status=$($sig.Status)"`,
+        `"SignerCN=$(if ($sig.SignerCertificate) { $sig.SignerCertificate.GetNameInfo('SimpleName', $false) })"`,
         `"Subject=$($sig.SignerCertificate.Subject)"`,
     ].join("; ");
     const output = await runPowerShell(script);
@@ -38370,12 +38377,11 @@ const verifyAuthenticodeSignature = async (opExePath, runPowerShell = defaultPow
     if (status !== "Valid") {
         throw new Error(`Authenticode status is ${status ?? "unknown"}, expected Valid.\nGet-AuthenticodeSignature output:\n${output}`);
     }
-    // Confirm the signer is AgileBits, not some other publisher. Trailing comma
-    // anchors the CN value so e.g. "CN=AgilebitsAttacker, ..." cannot match.
-    const subject = fieldValue("Subject=") ?? "";
-    const expectedCn = `CN=${WINDOWS_SIGNER_SUBJECT_CN},`;
-    if (!subject.includes(expectedCn)) {
-        throw new Error(`1Password CLI signature verification failed: signer Subject (${subject}) does not contain ${expectedCn} ` +
+    // Confirm the signer is AgileBits, not some other publisher. Exact match on the simple
+    // name (the CN), so a lookalike Subject like "CN=EvilCN=Agilebits, ..." doesn't pass.
+    if (fieldValue("SignerCN=") !== WINDOWS_SIGNER_SUBJECT_CN) {
+        const subject = fieldValue("Subject=") ?? "";
+        throw new Error(`1Password CLI signature verification failed: signer Subject (${subject}) does not have CN=${WINDOWS_SIGNER_SUBJECT_CN}. ` +
             "If 1Password has rotated or renamed their signing identity, this action needs to be updated — please file an issue at https://github.com/1Password/load-secrets-action/issues.");
     }
 };
@@ -38389,9 +38395,6 @@ const verifyAuthenticodeSignature = async (opExePath, runPowerShell = defaultPow
 
 class WindowsInstaller extends CliInstaller {
     platform = "win32"; // Node.js platform identifier for Windows
-    constructor(version) {
-        super(version);
-    }
     async installCli() {
         const urlBuilder = cliUrlBuilder[this.platform];
         await this.install(urlBuilder(this.version, this.arch));
@@ -38405,9 +38408,7 @@ class WindowsInstaller extends CliInstaller {
         external_fs_.renameSync(downloadPath, zipPath);
         console.info("Installing 1Password CLI");
         const extractedPath = await extractZip(zipPath);
-        info("Verifying 1Password CLI signature");
-        await verifyAuthenticodeSignature(external_path_.join(extractedPath, "op.exe"));
-        info("1Password CLI signature verified");
+        await this.verifySignature(async () => verifyAuthenticodeSignature(external_path_.join(extractedPath, "op.exe")));
         addPath(extractedPath);
         info("1Password CLI installed");
     }
@@ -38418,15 +38419,15 @@ class WindowsInstaller extends CliInstaller {
 
 
 
-const newCliInstaller = (version) => {
+const newCliInstaller = (version, shouldVerifySignature = true) => {
     const platform = external_os_default().platform();
     switch (platform) {
         case "linux":
-            return new LinuxInstaller(version);
+            return new LinuxInstaller(version, shouldVerifySignature);
         case "darwin":
-            return new MacOsInstaller(version);
+            return new MacOsInstaller(version, shouldVerifySignature);
         case "win32":
-            return new WindowsInstaller(version);
+            return new WindowsInstaller(version, shouldVerifySignature);
         default:
             throw new Error(`Unsupported platform: ${platform}`);
     }
@@ -38443,9 +38444,11 @@ const newCliInstaller = (version) => {
 const installCliOnGithubActionRunner = async (version) => {
     // Get the version from parameter, if not passed - from the job input. Defaults to latest if no version is provided
     const providedVersion = version || getInput("version") || ReleaseChannel.latest;
+    // Verification stays on unless the input is explicitly "false", so a typo can't turn it off.
+    const shouldVerifySignature = getInput("verify-signature").trim().toLowerCase() !== "false";
     const versionResolver = new VersionResolver(providedVersion);
     await versionResolver.resolve();
-    const installer = newCliInstaller(versionResolver.get());
+    const installer = newCliInstaller(versionResolver.get(), shouldVerifySignature);
     await installer.installCli();
 };
 
@@ -38467,7 +38470,6 @@ const envIntegrationKey = "OP_INTEGRATION_KEY";
 const authErr = `Authentication error with environment variables: you must set one of 1) ${envServiceAccountToken}, 2) both ${envConnectHost} and ${envConnectToken}, or 3) all of ${envWorkloadId}, ${envEnvironmentId}, and ${envIntegrationKey} to use Workload Identity.`;
 
 ;// CONCATENATED MODULE: ./src/utils.ts
-
 
 
 
@@ -38515,7 +38517,7 @@ const validateAuth = () => {
 };
 const extractSecret = (envName, shouldExportEnv) => {
     info(`Populating variable: ${envName}`);
-    const ref = process.env[envName];
+    const ref = process.env[envName]?.trim();
     if (!ref) {
         return;
     }
@@ -38535,7 +38537,11 @@ const extractSecret = (envName, shouldExportEnv) => {
         setSecret(secretValue);
     }
 };
-const loadSecrets = async (shouldExportEnv) => {
+const secretReferencePattern = /^op:\/\/[\w .-]+\/[\w .-]+(?:\/[\w .-]*)?\/[\w .-]+(?:\?[\w .-]*=[\w .-]*)?$/;
+const getSecretReferenceEnvNames = (env = process.env) => Object.entries(env)
+    .filter(([, value]) => value && secretReferencePattern.test(value.trim()))
+    .map(([name]) => name);
+const loadSecrets = (shouldExportEnv) => {
     // Strip any prerelease suffix; semverToInt only accepts MAJOR.MINOR.PATCH.
     const [releaseVersion] = package_namespaceObject.rE.split("-");
     (0,dist.setClientInfo)({
@@ -38543,14 +38549,13 @@ const loadSecrets = async (shouldExportEnv) => {
         id: "GHA",
         build: (0,dist.semverToInt)(releaseVersion ?? package_namespaceObject.rE),
     });
-    // Load secrets from environment variables using 1Password CLI.
+    // Load secrets from environment variables using process.env.
     // Iterate over them to find 1Password references, extract the secret values,
     // and make them available in the next steps either as step outputs or as environment variables.
-    const res = await getExecOutput(`sh -c "op env ls"`);
-    if (res.stdout === "") {
+    const envs = getSecretReferenceEnvNames();
+    if (envs.length === 0) {
         return;
     }
-    const envs = res.stdout.replace(/\n+$/g, "").split(/\r?\n/);
     for (const envName of envs) {
         extractSecret(envName, shouldExportEnv);
     }
@@ -38653,7 +38658,7 @@ const loadSecretsAction = async () => {
             // Download and install the CLI
             await installCLI();
             // Load secrets
-            await loadSecrets(shouldExportEnv);
+            loadSecrets(shouldExportEnv);
         }
     }
     catch (error) {

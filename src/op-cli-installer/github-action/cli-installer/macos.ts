@@ -19,10 +19,6 @@ const execFileAsync = promisify(execFile);
 export class MacOsInstaller extends CliInstaller implements Installer {
 	private readonly platform: SupportedPlatform = "darwin"; // Node.js platform identifier for macOS
 
-	public constructor(version: string) {
-		super(version);
-	}
-
 	public async installCli(): Promise<void> {
 		const urlBuilder = cliUrlBuilder[this.platform];
 		await this.install(urlBuilder(this.version));
@@ -35,9 +31,9 @@ export class MacOsInstaller extends CliInstaller implements Installer {
 		const pkgWithExtension = `${pkgPath}.pkg`;
 		fs.renameSync(pkgPath, pkgWithExtension);
 
-		core.info("Verifying 1Password CLI signature");
-		await verifyMacOsPackageSignature(pkgWithExtension);
-		core.info("1Password CLI signature verified");
+		await this.verifySignature(async () =>
+			verifyMacOsPackageSignature(pkgWithExtension),
+		);
 
 		const expandDir = "temp-pkg";
 		await execFileAsync("pkgutil", ["--expand", pkgWithExtension, expandDir]);

@@ -14,6 +14,9 @@ inputs:
   version:
     description: Specify which 1Password CLI version to install. Defaults to "latest".
     default: "latest"
+  verify-signature:
+    description: Verify the 1Password CLI's signature when this action installs it. Set to "false" to skip verification.
+    default: "true"
 runs:
   using: "node24"
   main: "dist/index.js"

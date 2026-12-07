@@ -1,5 +1,6 @@
 import fs from "fs";
 import os from "os";
+import path from "path";
 
 import * as core from "@actions/core";
 import * as tc from "@actions/tool-cache";
@@ -10,6 +11,7 @@ import {
 	type SupportedPlatform,
 } from "./cli-installer";
 import { WindowsInstaller } from "./windows";
+import { verifyAuthenticodeSignature } from "./windows-signature";
 
 jest.mock("fs");
 jest.mock("./windows-signature", () => ({
@@ -18,6 +20,7 @@ jest.mock("./windows-signature", () => ({
 
 afterEach(() => {
 	jest.restoreAllMocks();
+	jest.clearAllMocks();
 });
 
 describe("WindowsInstaller", () => {
@@ -58,6 +61,21 @@ describe("WindowsInstaller", () => {
 			`${downloadPath}.zip`,
 		);
 		expect(tc.extractZip).toHaveBeenCalledWith(`${downloadPath}.zip`);
+		expect(verifyAuthenticodeSignature).toHaveBeenCalledWith(
+			path.join(extractedPath, "op.exe"),
+		);
 		expect(core.addPath).toHaveBeenCalledWith(extractedPath);
+	});
+
+	it("should skip signature verification with a warning when disabled", async () => {
+		(tc.extractZip as jest.Mock).mockResolvedValue("/tmp/extracted-unverified");
+
+		await new WindowsInstaller(version, false).installCli();
+
+		expect(verifyAuthenticodeSignature).not.toHaveBeenCalled();
+		expect(core.warning).toHaveBeenCalledWith(
+			expect.stringContaining("Skipping 1Password CLI signature verification"),
+		);
+		expect(core.addPath).toHaveBeenCalledWith("/tmp/extracted-unverified");
 	});
 });

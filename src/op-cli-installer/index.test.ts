@@ -27,7 +27,7 @@ describe("installCliOnGithubActionRunner", () => {
 
 		await installCliOnGithubActionRunner();
 
-		expect(newCliInstaller).toHaveBeenCalledWith(ReleaseChannel.latest);
+		expect(newCliInstaller).toHaveBeenCalledWith(ReleaseChannel.latest, true);
 	});
 
 	it("should defaults to `latest` when undefined is passed", async () => {
@@ -39,7 +39,7 @@ describe("installCliOnGithubActionRunner", () => {
 
 		await installCliOnGithubActionRunner(undefined);
 
-		expect(newCliInstaller).toHaveBeenCalledWith(ReleaseChannel.latest);
+		expect(newCliInstaller).toHaveBeenCalledWith(ReleaseChannel.latest, true);
 	});
 
 	it("should set provided explicit version", async () => {
@@ -52,7 +52,7 @@ describe("installCliOnGithubActionRunner", () => {
 
 		await installCliOnGithubActionRunner(providedVersion);
 
-		expect(newCliInstaller).toHaveBeenCalledWith(providedVersion);
+		expect(newCliInstaller).toHaveBeenCalledWith(providedVersion, true);
 	});
 
 	it("should set version provided as job input", async () => {
@@ -65,7 +65,23 @@ describe("installCliOnGithubActionRunner", () => {
 
 		await installCliOnGithubActionRunner();
 
-		expect(newCliInstaller).toHaveBeenCalledWith(providedVersion);
+		expect(newCliInstaller).toHaveBeenCalledWith(providedVersion, true);
+	});
+
+	it("should disable signature verification when the input is false", async () => {
+		jest
+			.spyOn(core, "getInput")
+			.mockImplementation((name) =>
+				name === "verify-signature" ? "false" : "",
+			);
+		jest.spyOn(VersionResolver.prototype, "resolve").mockResolvedValue();
+		jest
+			.spyOn(VersionResolver.prototype, "get")
+			.mockReturnValue(ReleaseChannel.latest);
+
+		await installCliOnGithubActionRunner();
+
+		expect(newCliInstaller).toHaveBeenCalledWith(ReleaseChannel.latest, false);
 	});
 
 	it("should throw error for invalid version", async () => {

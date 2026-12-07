@@ -32,10 +32,25 @@ export const cliUrlBuilder: Record<
 export class CliInstaller {
 	public readonly version: string;
 	public readonly arch: string;
+	public readonly shouldVerifySignature: boolean;
 
-	public constructor(version: string) {
+	public constructor(version: string, shouldVerifySignature = true) {
 		this.version = version;
 		this.arch = this.getArch();
+		this.shouldVerifySignature = shouldVerifySignature;
+	}
+
+	protected async verifySignature(verify: () => Promise<void>): Promise<void> {
+		if (!this.shouldVerifySignature) {
+			core.warning(
+				"Skipping 1Password CLI signature verification because verify-signature is set to false",
+			);
+			return;
+		}
+
+		core.info("Verifying 1Password CLI signature");
+		await verify();
+		core.info("1Password CLI signature verified");
 	}
 
 	public async install(url: string): Promise<void> {
