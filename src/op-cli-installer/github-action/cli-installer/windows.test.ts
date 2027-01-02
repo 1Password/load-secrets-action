@@ -45,6 +45,20 @@ describe("WindowsInstaller", () => {
 		expect(installMock).toHaveBeenCalledWith(url);
 	});
 
+	it("should download the amd64 CLI on Windows ARM64", async () => {
+		jest.spyOn(os, "arch").mockReturnValue("arm64");
+		const installer = new WindowsInstaller(version);
+		const installMock = jest.spyOn(installer, "install").mockResolvedValue();
+
+		await installer.installCli();
+
+		const builder = cliUrlBuilder["win32" as SupportedPlatform];
+		expect(installMock).toHaveBeenCalledWith(builder(version, "amd64"));
+		expect(core.info).toHaveBeenCalledWith(
+			expect.stringContaining("using the amd64 build instead"),
+		);
+	});
+
 	it("should rename downloaded file with .zip extension before extracting", async () => {
 		const downloadPath = "/tmp/abc-123";
 		const extractedPath = "/tmp/extracted";
