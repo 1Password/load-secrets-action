@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows ARM64 runners, the action now installs the `amd64` build of the 1Password CLI, which runs under emulation. Previously the install failed because no Windows ARM64 build is published. ([#136](https://github.com/1Password/load-secrets-action/issues/136))
+
 ## [5.0.2] - 2026-12-02
 
 ### Changed

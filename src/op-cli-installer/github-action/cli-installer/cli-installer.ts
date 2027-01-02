@@ -29,6 +29,13 @@ export const cliUrlBuilder: Record<
 		`https://cache.agilebits.com/dist/1P/op2/pkg/${version}/op_windows_${arch}_${version}.zip`,
 };
 
+// 1Password doesn't publish a Windows ARM64 build of the CLI. Windows on ARM
+// can run x64 programs through emulation, so the amd64 build is used instead.
+export const getDownloadArch = (
+	platform: NodeJS.Platform,
+	arch: string,
+): string => (platform === "win32" && arch === "arm64" ? "amd64" : arch);
+
 export class CliInstaller {
 	public readonly version: string;
 	public readonly arch: string;
