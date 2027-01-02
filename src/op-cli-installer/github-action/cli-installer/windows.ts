@@ -7,6 +7,7 @@ import * as tc from "@actions/tool-cache";
 import {
 	CliInstaller,
 	cliUrlBuilder,
+	getDownloadArch,
 	type SupportedPlatform,
 } from "./cli-installer";
 import type { Installer } from "./installer";
@@ -17,20 +18,13 @@ export class WindowsInstaller extends CliInstaller implements Installer {
 
 	public async installCli(): Promise<void> {
 		const urlBuilder = cliUrlBuilder[this.platform];
-		await this.install(urlBuilder(this.version, this.getDownloadArch()));
-	}
-
-	// 1Password doesn't publish a Windows ARM64 build of the CLI. Windows on ARM
-	// can run x64 programs through emulation, so use the amd64 build instead.
-	private getDownloadArch(): string {
-		if (this.arch === "arm64") {
+		const downloadArch = getDownloadArch(this.platform, this.arch);
+		if (downloadArch !== this.arch) {
 			core.info(
 				"No Windows ARM64 build of the 1Password CLI is available, using the amd64 build instead",
 			);
-			return "amd64";
 		}
-
-		return this.arch;
+		await this.install(urlBuilder(this.version, downloadArch));
 	}
 
 	// Windows PowerShell's Expand-Archive requires files to have a .zip extension.

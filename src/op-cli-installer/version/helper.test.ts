@@ -183,4 +183,21 @@ describe("getLatestVersion", () => {
 		// app-updates + Docker Hub, no HEAD check
 		expect(fetchSpy).toHaveBeenCalledTimes(2);
 	});
+
+	it("should check the amd64 build on the download CDN on Windows ARM64", async () => {
+		jest.spyOn(os, "platform").mockReturnValue("win32");
+		jest.spyOn(os, "arch").mockReturnValue("arm64");
+		const fetchSpy = jest
+			.spyOn(global, "fetch")
+			.mockResolvedValueOnce({ ok: false, status: 503 } as Response)
+			.mockResolvedValueOnce(okResponse(dockerHubResponse))
+			.mockResolvedValueOnce(cdnResponse(200));
+
+		const version = await getLatestVersion(ReleaseChannel.latest);
+		expect(version).toBe("2.35.0");
+		expect(fetchSpy).toHaveBeenLastCalledWith(
+			expect.stringContaining("op_windows_amd64_v2.35.0.zip"),
+			expect.objectContaining({ method: "HEAD" }),
+		);
+	});
 });

@@ -6,6 +6,7 @@ import semver from "semver";
 import {
 	archMap,
 	cliUrlBuilder,
+	getDownloadArch,
 	type SupportedPlatform,
 } from "../github-action/cli-installer/cli-installer";
 import {
@@ -148,7 +149,10 @@ const isPublishedOnCdn = async (version: string): Promise<boolean> => {
 		// Unsupported platform or arch: the installer reports that itself.
 		return true;
 	}
-	const url = cliUrlBuilder[platform as SupportedPlatform](`v${version}`, arch);
+	const url = cliUrlBuilder[platform as SupportedPlatform](
+		`v${version}`,
+		getDownloadArch(platform, arch),
+	);
 
 	try {
 		const res = await fetch(url, {

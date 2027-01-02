@@ -35,6 +35,7 @@ describe("WindowsInstaller", () => {
 	});
 
 	it("should call install with correct URL", async () => {
+		jest.spyOn(os, "arch").mockReturnValue(arch);
 		const installer = new WindowsInstaller(version);
 		const installMock = jest.spyOn(installer, "install").mockResolvedValue();
 
